@@ -1,0 +1,896 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Find Doctors | CuraHealth</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg-cream);
+      color: var(--text-primary);
+    }
+
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      height: 64px;
+      padding: 0 40px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--white);
+      border-bottom: 1px solid var(--border);
+      box-shadow: 0 1px 12px rgba(0, 0, 0, 0.05);
+    }
+
+    .nav-logo {
+      font-size: 1.4rem;
+      font-weight: 800;
+      color: var(--text-primary);
+      text-decoration: none;
+    }
+
+    .nav-logo span {
+      color: var(--primary);
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .nav-link {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      padding: 8px 14px;
+      border-radius: 8px;
+      text-decoration: none;
+      transition: var(--transition);
+    }
+
+    .nav-link:hover {
+      background: var(--primary-soft);
+      color: var(--text-primary);
+    }
+
+    .nav-link.active {
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-weight: 600;
+    }
+
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .btn-logout {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--white);
+      color: var(--text-secondary);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 8px 16px;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .btn-logout:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .user-avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: var(--white);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .hero {
+      background: linear-gradient(135deg, color-mix(in srgb, var(--primary-soft) 80%, #ffffff 20%) 0%, var(--bg-cream) 100%);
+      border-bottom: 1px solid var(--border);
+      padding: 34px 40px 30px;
+    }
+
+    .hero h1 {
+      margin: 0 0 6px;
+      font-size: 2rem;
+      line-height: 1.1;
+      color: var(--text-primary);
+    }
+
+    .hero p {
+      margin: 0 0 22px;
+      color: var(--text-secondary);
+      font-size: 0.95rem;
+    }
+
+    .search-bar-row {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .search-wrap {
+      flex: 1;
+      min-width: 280px;
+      position: relative;
+    }
+
+    .search-wrap .si {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-secondary);
+      opacity: 0.7;
+      font-size: 14px;
+    }
+
+    .search-wrap input,
+    .city-select,
+    .sort-select {
+      font-family: inherit;
+      border: 1.5px solid var(--border);
+      background: var(--white);
+      color: var(--text-primary);
+      outline: none;
+      transition: var(--transition);
+    }
+
+    .search-wrap input {
+      width: 100%;
+      border-radius: 12px;
+      padding: 13px 14px 13px 40px;
+      font-size: 0.9rem;
+    }
+
+    .city-select,
+    .sort-select {
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 0.86rem;
+      cursor: pointer;
+    }
+
+    .search-wrap input:focus,
+    .city-select:focus,
+    .sort-select:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 15%, transparent);
+    }
+
+    .filters-wrap {
+      background: var(--white);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 40px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px 24px;
+    }
+
+    .filter-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .filter-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: var(--text-secondary);
+      margin-right: 2px;
+    }
+
+    .chip {
+      border: 1.5px solid var(--border);
+      background: #f8fafc;
+      color: var(--text-secondary);
+      border-radius: 999px;
+      padding: 7px 13px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .chip:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .chip.active {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .clear-btn {
+      margin-left: 4px;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 12px;
+      cursor: pointer;
+      padding: 6px;
+    }
+
+    .main {
+      padding: 28px 40px;
+      min-height: 55vh;
+    }
+
+    .results-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 20px;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .results-header h2 {
+      margin: 0;
+      font-size: 1.15rem;
+      color: var(--text-primary);
+    }
+
+    .results-sub {
+      margin-top: 2px;
+      font-size: 0.83rem;
+      color: var(--text-secondary);
+      font-weight: 500;
+      display: block;
+    }
+
+    .view-toggle {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      margin-left: auto;
+    }
+
+    .view-btn {
+      min-width: 76px;
+      height: 34px;
+      border-radius: 8px;
+      border: 1.5px solid var(--border);
+      background: var(--white);
+      color: var(--text-secondary);
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .view-btn.active {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 20px;
+    }
+
+    .doctor-card-rich {
+      background: var(--white);
+      border-radius: 18px;
+      border: 1.5px solid var(--border);
+      box-shadow: 0 2px 12px rgba(0, 0, 0, 0.05);
+      overflow: hidden;
+      position: relative;
+      transition: transform .25s ease, box-shadow .25s ease;
+      display: flex;
+      flex-direction: column;
+      min-height: 360px;
+    }
+
+    .doctor-card-rich::before {
+      content: "";
+      height: 5px;
+      width: 100%;
+      display: block;
+      background: linear-gradient(90deg, var(--primary), var(--primary-dark));
+      flex-shrink: 0;
+    }
+
+    .doctor-card-rich:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 16px 38px rgba(0, 0, 0, 0.11);
+    }
+
+    .doc-card-top,
+    .doc-card-stats,
+    .doc-card-avail,
+    .doc-card-footer {
+      padding-left: 20px;
+      padding-right: 20px;
+    }
+
+    .doc-card-top {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      margin: 16px 0 14px;
+    }
+
+    .doc-card-stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .doc-stat {
+      text-align: center;
+      padding: 10px 4px;
+      border-radius: 10px;
+      background: #f8fafc;
+      border: 1px solid #f1f5f9;
+    }
+
+    .doc-stat-val {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      line-height: 1;
+    }
+
+    .doc-stat-lbl {
+      margin-top: 3px;
+      font-size: 0.58rem;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .doc-card-avail {
+      border-top: 1px solid #f1f5f9;
+      padding-top: 12px;
+      margin-top: 2px;
+    }
+
+    .doc-card-footer {
+      margin-top: auto;
+      padding-top: 12px;
+      padding-bottom: 20px;
+    }
+
+    .doc-avail-dot {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      box-shadow: 0 0 0 3px var(--white);
+    }
+
+    .doc-avail-dot.available {
+      background: #22c55e;
+    }
+
+    .doc-avail-dot.busy {
+      background: #f59e0b;
+    }
+
+    .modal-slot {
+      border: 1px solid transparent;
+      border-radius: 8px;
+      background: var(--bg-cream);
+      padding: 8px 0;
+      text-align: center;
+      font-size: 0.84rem;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .modal-slot:hover {
+      border-color: var(--primary);
+    }
+
+    .modal-slot.selected {
+      background: var(--primary);
+      color: var(--white);
+    }
+
+    .slot-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.45rem;
+      margin-top: 0.8rem;
+    }
+
+    .scheduler-card {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1rem;
+      background: var(--white);
+      margin-bottom: 1.2rem;
+    }
+
+    .scheduler-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 0.9rem;
+    }
+
+    .scheduler-month {
+      font-weight: 700;
+      color: var(--text-primary);
+      font-size: 0.95rem;
+    }
+
+    .scheduler-nav {
+      display: flex;
+      gap: 0.35rem;
+    }
+
+    .scheduler-nav-btn {
+      border: 1px solid var(--border);
+      background: var(--white);
+      color: var(--text-secondary);
+      border-radius: 8px;
+      width: 28px;
+      height: 28px;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: var(--transition);
+      line-height: 1;
+    }
+
+    .scheduler-nav-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .scheduler-week-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 0.45rem;
+      margin-bottom: 0.85rem;
+    }
+
+    .scheduler-day {
+      border: 1px solid var(--border);
+      background: var(--bg-cream);
+      border-radius: 10px;
+      min-height: 58px;
+      padding: 0.3rem 0;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      transition: var(--transition);
+    }
+
+    .scheduler-day:hover {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .scheduler-day.is-selected {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: var(--white);
+      box-shadow: 0 8px 18px rgba(10, 158, 143, 0.25);
+    }
+
+    .scheduler-day.is-disabled {
+      opacity: 0.45;
+      pointer-events: none;
+    }
+
+    .scheduler-day-name {
+      font-size: 0.62rem;
+      letter-spacing: 0.4px;
+      text-transform: uppercase;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .scheduler-day.is-selected .scheduler-day-name,
+    .scheduler-day.is-selected .scheduler-day-date {
+      color: var(--white);
+    }
+
+    .scheduler-day-date {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      line-height: 1.1;
+      margin-top: 0.2rem;
+    }
+
+    .scheduler-timezone {
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+      margin-bottom: 0.65rem;
+      font-weight: 500;
+    }
+
+    .map-layout {
+      display: none;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 16px;
+      margin-top: 6px;
+      min-height: 560px;
+    }
+
+    .map-panel {
+      position: relative;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      background:
+        radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.55), transparent 45%),
+        linear-gradient(140deg, color-mix(in srgb, var(--primary-soft) 65%, #ffffff 35%), #f5faf8);
+      overflow: hidden;
+      min-height: 560px;
+    }
+
+    #doctorMap {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+    }
+
+    .leaflet-container {
+      background: transparent;
+      font-family: inherit;
+    }
+
+    .map-list-panel {
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      background: var(--white);
+      overflow: auto;
+      min-height: 560px;
+      max-height: 560px;
+    }
+
+    .map-list-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px;
+      border-bottom: 1px solid #f1f5f9;
+      transition: var(--transition);
+    }
+
+    .map-list-item:hover,
+    .map-list-item.selected {
+      background: var(--primary-soft);
+    }
+
+    .map-pin {
+      position: absolute;
+      transform: translate(-50%, -100%);
+      cursor: pointer;
+    }
+
+    .pin-bubble {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      font-size: 11px;
+      padding: 5px 10px;
+      font-weight: 600;
+      color: var(--text-primary);
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.1);
+      transition: var(--transition);
+    }
+
+    .pin-tail {
+      width: 10px;
+      height: 10px;
+      background: var(--white);
+      border-right: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      transform: rotate(45deg);
+      margin: -4px auto 0;
+    }
+
+    .map-pin.active .pin-bubble {
+      background: var(--primary);
+      color: var(--white);
+      border-color: var(--primary);
+    }
+
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(14, 22, 34, 0.45);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 300;
+      padding: 20px;
+    }
+
+    .booking-modal {
+      width: min(680px, 100%);
+      max-height: 90vh;
+      overflow: auto;
+      border-radius: 16px;
+      background: var(--white);
+      border: 1px solid var(--border);
+      box-shadow: 0 22px 65px rgba(0, 0, 0, 0.18);
+    }
+
+    .modal-header {
+      background: var(--primary);
+      color: var(--white);
+      padding: 1.5rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .modal-body {
+      padding: 1.5rem 2rem;
+    }
+
+    .modal-close {
+      background: rgba(255, 255, 255, 0.22);
+      border: none;
+      color: var(--white);
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      cursor: pointer;
+      font-size: 1.1rem;
+      transition: var(--transition);
+      line-height: 1;
+    }
+
+    .modal-close:hover {
+      background: rgba(255, 255, 255, 0.35);
+    }
+
+    .page-footer {
+      background: var(--white);
+      border-top: 1px solid var(--border);
+      padding: 20px 40px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 16px;
+    }
+
+    .page-footer p {
+      margin: 0;
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+
+    .page-footer span {
+      font-size: 12px;
+      color: #b6bdc9;
+    }
+
+    @media (max-width: 1024px) {
+      .navbar,
+      .hero,
+      .filters-wrap,
+      .main,
+      .page-footer {
+        padding-left: 20px;
+        padding-right: 20px;
+      }
+
+      .map-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 720px) {
+      .nav-links {
+        display: none;
+      }
+
+      .doc-card-stats {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .scheduler-week-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+
+      .slot-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <nav class="navbar">
+    <a href="index.html" class="nav-logo">Cura<span>Health</span></a>
+    <div class="nav-links">
+      <a class="nav-link active" href="doctors.html">Find Doctors</a>
+      <a class="nav-link" href="reports.html">My Reports</a>
+      <a class="nav-link" href="health_passport.html">Health Passport</a>
+      <a class="nav-link" href="settings.html">Settings</a>
+    </div>
+    <div class="nav-right">
+      <button class="btn-logout" id="logoutBtn">Logout</button>
+      <div class="user-avatar">U</div>
+    </div>
+  </nav>
+
+  <section class="hero">
+    <h1>Find the Right Doctor</h1>
+    <p>Book an appointment with top-rated specialists near you</p>
+    <div class="search-bar-row">
+      <div class="search-wrap">
+        <span class="si" aria-hidden="true">&#128269;</span>
+        <input type="text" id="searchInput" placeholder="Search doctors or specialties...">
+      </div>
+      <select id="citySelect" class="city-select">
+        <option value="All Cities">All Cities</option>
+        <option value="Bangalore">Bangalore</option>
+        <option value="Hyderabad">Hyderabad</option>
+        <option value="Mumbai">Mumbai</option>
+        <option value="Chennai">Chennai</option>
+        <option value="Delhi">Delhi</option>
+      </select>
+    </div>
+  </section>
+
+  <section class="filters-wrap">
+    <div class="filter-group" id="specialtyContainer">
+      <span class="filter-label">Specialty</span>
+      <button class="chip active" data-filter="All">All</button>
+      <button class="chip" data-filter="Cardiologist">Cardiology</button>
+      <button class="chip" data-filter="Dermatologist">Dermatology</button>
+      <button class="chip" data-filter="General Physician">General Medicine</button>
+      <button class="chip" data-filter="Neurologist">Neurology</button>
+      <button class="chip" data-filter="Pediatrician">Pediatrics</button>
+      <button class="chip" data-filter="Orthopedic">Orthopedics</button>
+      <button class="clear-btn" id="clearSpecialty" style="display:none;">Clear filters</button>
+    </div>
+
+    <div class="filter-group">
+      <span class="filter-label">Availability</span>
+      <button class="chip active" id="availAll">All</button>
+      <button class="chip" id="availToday">Available Today</button>
+      <button class="chip" id="availBusy">Limited Slots</button>
+      <select id="sortSelect" class="sort-select" aria-label="Sort doctors">
+        <option value="topRated">Sort: Top Rated</option>
+        <option value="experience">Sort: Experience</option>
+        <option value="name">Sort: Name A-Z</option>
+      </select>
+    </div>
+  </section>
+
+  <main class="main">
+    <div class="results-header">
+      <div>
+        <h2>Available Doctors</h2>
+        <span class="results-sub"><span id="resultCount">0</span> doctors found - Top results</span>
+      </div>
+      <div class="view-toggle">
+        <button class="view-btn toggle-btn active" id="toggleGrid">Grid</button>
+        <button class="view-btn toggle-btn" id="toggleMap">Map</button>
+      </div>
+    </div>
+
+    <div id="gridView" class="card-grid"></div>
+
+    <div id="mapView" class="map-layout">
+      <div class="map-panel" id="mapPanel">
+        <div id="doctorMap" aria-label="Doctor locations map"></div>
+      </div>
+      <div class="map-list-panel">
+        <div style="position:sticky;top:0;background:var(--white);padding:1rem 1.2rem;border-bottom:1px solid var(--border);font-size:0.9rem;font-weight:600;z-index:2;">Doctors in this area</div>
+        <div id="mapListContainer"></div>
+      </div>
+    </div>
+
+    <div id="emptyState" style="display:none; text-align:center; padding:4rem 1rem;">
+      <div style="font-size:2rem; margin-bottom:.6rem; opacity:.6;">No Results</div>
+      <h3 style="margin-bottom:.4rem;">No doctors found</h3>
+      <p style="color:var(--text-secondary);">Try adjusting your search or filters to find what you need.</p>
+    </div>
+  </main>
+
+  <div class="modal-overlay" id="bookingModal">
+    <div class="booking-modal" id="bookingModalContent">
+      <div class="modal-header">
+        <div>
+          <h2 style="font-size:1.45rem; color:var(--white); margin:0;">Book Appointment</h2>
+          <p id="modalDocSubtitle" style="color:rgba(255,255,255,.78); margin:0; font-size:.9rem;">Specialty</p>
+        </div>
+        <button class="modal-close" id="closeModal">x</button>
+      </div>
+
+      <div class="modal-body" id="modalFormSection">
+        <input type="hidden" id="modalDocId">
+
+        <div style="background:var(--bg-cream); border-radius:12px; padding:1rem; display:flex; gap:1rem; align-items:center; margin-bottom:1.5rem;">
+          <div id="modalAvatar" style="width:44px; height:44px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-weight:600;"></div>
+          <div>
+            <div id="modalDocName" style="font-weight:600; color:var(--text-primary); margin-bottom:2px;">Name</div>
+            <div id="modalDocLoc" style="font-size:.8rem; color:var(--text-secondary);">Location</div>
+          </div>
+        </div>
+
+        <div class="scheduler-card">
+          <div class="scheduler-top">
+            <div class="scheduler-month" id="schedulerMonthLabel">Month Year</div>
+            <div class="scheduler-nav">
+              <button type="button" class="scheduler-nav-btn" id="schedulerPrevWeek">&#8249;</button>
+              <button type="button" class="scheduler-nav-btn" id="schedulerNextWeek">&#8250;</button>
+            </div>
+          </div>
+
+          <div class="scheduler-week-grid" id="schedulerWeekGrid"></div>
+          <p class="scheduler-timezone" id="schedulerTimezoneLabel">Local timezone</p>
+
+          <input type="date" id="modalDate" style="display:none;">
+          <div class="slot-grid" id="modalSlotGrid"></div>
+        </div>
+
+        <div style="margin-bottom:1.3rem;">
+          <input type="text" placeholder="Brief description (optional)" style="width:100%; border:1.5px solid var(--border); border-radius:10px; padding:10px; font-family:inherit;">
+        </div>
+
+        <button class="btn primary" id="confirmBookingBtn" style="width:100%;">Confirm Appointment -></button>
+      </div>
+
+      <div class="modal-body" id="modalSuccessSection" style="display:none; text-align:center; padding:3rem 2rem;">
+        <div style="font-size:3rem; margin-bottom:1rem;">Done</div>
+        <h2 style="margin-bottom:.45rem; color:var(--primary-dark);">Appointment Confirmed!</h2>
+        <p id="successMessage" style="font-size:.95rem; color:var(--text-secondary);">Your appointment is confirmed.</p>
+      </div>
+    </div>
+  </div>
+
+  <footer class="page-footer">
+    <p>&copy; 2026 CuraHealth - All rights reserved</p>
+    <span>Made with care for better health</span>
+  </footer>
+
+  <script src="js/main.js?v=2"></script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+    integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <script src="js/doctors-redesign.js?v=1"></script>
+</body>
+
+</html>

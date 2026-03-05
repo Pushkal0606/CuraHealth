@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login | CuraHealth</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body style="justify-content: center; align-items: center; background: var(--bg-surface);">
+
+  <div class="auth-box animate-fade-up">
+    <a href="index.html" class="nav-logo"
+      style="justify-content: center; margin-bottom: 2rem; font-size: 2rem;">Cura<span>Health</span></a>
+
+    <h2 style="margin-bottom: 0.5rem; font-family: 'Fraunces', serif;">Welcome back</h2>
+    <p style="margin-bottom: 2rem;">Sign in to manage your appointments.</p>
+
+    <form id="loginForm">
+      <div class="input-group">
+        <label for="email">Email Address</label>
+        <input type="email" id="email" placeholder="name@example.com" required>
+      </div>
+
+      <div class="input-group" style="margin-bottom: 1rem;">
+        <label for="password">Password</label>
+        <input type="password" id="password" placeholder="Enter your password" required>
+      </div>
+
+      <button type="submit" class="btn primary" style="width: 100%;">Sign In</button>
+    </form>
+
+    <p style="margin-top: 2rem; font-size: 0.95rem;">
+      Don’t have an account? <a href="signup.html"
+        style="color: var(--primary); font-weight: 500; text-decoration: none;">Sign Up</a>
+    </p>
+  </div>
+
+  <script src="js/main.js?v=2"></script>
+</body>
+
+</html>

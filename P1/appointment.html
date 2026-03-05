@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Book Appointment | CuraHealth</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+
+  <!-- Navigation Bar -->
+  <nav class="navbar">
+    <a href="index.html" class="nav-logo">Cura<span>Health</span></a>
+    <div class="nav-links">
+      <a href="doctors.html" class="active">Find Doctors</a>
+      <a href="reports.html">My Reports</a>
+      <a href="health_passport.html">Health Passport</a>
+      <a href="settings.html">Settings</a>
+      <button class="btn logout-btn" id="logoutBtn">Logout</button>
+    </div>
+  </nav>
+
+  <div class="auth-box animate-fade-up">
+    <h2 class="page-title" style="margin-bottom: 0.5rem; font-family: 'Fraunces', serif;">Book Appointment</h2>
+    <p class="tagline" id="doctorTagline" style="margin-bottom: 2rem;">Loading doctor...</p>
+
+    <form id="appointmentForm">
+      <div class="input-group">
+        <label>Select Date</label>
+        <input type="date" required>
+      </div>
+
+      <div class="input-group">
+        <label style="margin-bottom: 0px;">Select Time Slot</label>
+        <div class="time-slots">
+          <button class="slot" type="button">10:00 AM</button>
+          <button class="slot" type="button">11:30 AM</button>
+          <button class="slot" type="button">2:00 PM</button>
+          <button class="slot" type="button">4:00 PM</button>
+        </div>
+        <div class="slot-recommendation" id="slotRecommendation"></div>
+        <button type="button" id="applyRecommendedSlot" class="btn outline recommendation-btn" style="display: none;">Use Recommended Slot</button>
+      </div>
+
+      <button type="submit" class="btn primary" style="width: 100%; margin-top: 1.5rem;">Confirm Appointment</button>
+    </form>
+  </div>
+
+  <script src="js/main.js?v=2"></script>
+</body>
+
+</html>

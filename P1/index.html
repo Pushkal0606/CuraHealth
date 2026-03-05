@@ -1,0 +1,798 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CuraHealth | Healthcare made simple & secure</title>
+  <link rel="stylesheet" href="css/style.css">
+
+  <!-- Inline styles for page-specific elements (blobs, animations, grid structures from prompt) -->
+  <style>
+    /* Hero Blobs */
+    .hero-blobs {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      overflow: hidden;
+      z-index: -1;
+    }
+
+    .blob {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(80px);
+      opacity: 0.15;
+    }
+
+    .blob-1 {
+      top: -10%;
+      right: -5%;
+      width: 600px;
+      height: 600px;
+      background: var(--primary);
+    }
+
+    .blob-2 {
+      bottom: -10%;
+      left: -5%;
+      width: 500px;
+      height: 500px;
+      background: var(--accent);
+    }
+
+    /* Stats Line */
+    .stats-line {
+      display: flex;
+      gap: 2rem;
+      margin-top: 3rem;
+      border-top: 1px solid rgba(0, 0, 0, 0.05);
+      padding-top: 2rem;
+    }
+
+    .stat-item h4 {
+      font-size: 1.8rem;
+      color: var(--primary-dark);
+      margin-bottom: 0.2rem;
+    }
+
+    /* Floating Cards */
+    .visual-container {
+      position: relative;
+    }
+
+    .interactive-card {
+      background: var(--white);
+      border-radius: 24px;
+      box-shadow: 0 20px 60px rgba(10, 158, 143, 0.12);
+      padding: 1.5rem;
+      position: relative;
+      z-index: 2;
+    }
+
+    .interactive-card.globe-integrated> :not(.hero-globe-shell) {
+      display: none;
+    }
+
+    .floating-card {
+      position: absolute;
+      background: var(--white);
+      padding: 1rem 1.5rem;
+      border-radius: 16px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+      font-weight: 500;
+      font-size: 0.95rem;
+      z-index: 3;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .float-1 {
+      top: -20px;
+      right: -30px;
+    }
+
+    .float-2 {
+      bottom: -20px;
+      left: -30px;
+      animation-delay: 2s;
+    }
+
+    .hero-globe-shell {
+      border: 1px solid rgba(10, 158, 143, 0.18);
+      border-radius: 20px;
+      padding: 1rem;
+      background: linear-gradient(180deg, rgba(10, 158, 143, 0.04), rgba(10, 158, 143, 0.01));
+    }
+
+    .hero-globe-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .hero-globe-chip {
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+      border: 1px solid rgba(10, 158, 143, 0.25);
+      border-radius: var(--radius-pill);
+      font-size: 0.75rem;
+      padding: 0.25rem 0.65rem;
+      font-weight: 500;
+    }
+
+    .hero-globe-status {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+    }
+
+    .hero-globe-stage {
+      position: relative;
+      border-radius: 16px;
+      background: radial-gradient(circle at 40% 35%, rgba(10, 158, 143, 0.12), rgba(26, 32, 40, 0.02) 60%, rgba(26, 32, 40, 0.08) 100%);
+      min-height: 360px;
+      overflow: hidden;
+    }
+
+    .hero-globe-canvas {
+      width: 100%;
+      height: 360px;
+      display: block;
+      cursor: grab;
+    }
+
+    .hero-globe-canvas:active {
+      cursor: grabbing;
+    }
+
+    .hero-globe-metrics {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.75rem;
+      margin-top: 0.85rem;
+    }
+
+    .hero-globe-metrics div {
+      background: var(--white);
+      border: 1px solid rgba(10, 158, 143, 0.12);
+      border-radius: 12px;
+      padding: 0.65rem 0.7rem;
+      text-align: center;
+    }
+
+    .hero-globe-metrics strong {
+      display: block;
+      font-size: 1.05rem;
+      color: var(--primary-dark);
+      font-family: 'Fraunces', serif;
+      line-height: 1.1;
+    }
+
+    .hero-globe-metrics span {
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+    }
+
+    /* Features Section */
+    .features-section {
+      background-color: var(--bg-charcoal);
+      color: var(--white);
+      background-image: radial-gradient(rgba(255, 255, 255, 0.1) 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+
+    .features-section h2 {
+      color: var(--white);
+    }
+
+    .features-section .section-label {
+      color: var(--primary-light);
+    }
+
+    .feature-card {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 20px;
+      padding: 1.5rem;
+      transition: var(--transition);
+    }
+
+    .feature-card:hover {
+      background: rgba(10, 158, 143, 0.15);
+      border-color: var(--primary);
+      transform: translateY(-4px);
+    }
+
+    .feature-icon {
+      width: 48px;
+      height: 48px;
+      background: rgba(10, 158, 143, 0.2);
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+      margin-bottom: 1rem;
+    }
+
+    .feature-card h3 {
+      color: var(--white);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 1.1rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .feature-card p {
+      color: rgba(255, 255, 255, 0.6);
+      font-size: 0.95rem;
+    }
+
+    /* How It Works */
+    .step-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 2rem;
+      text-align: center;
+      position: relative;
+      margin-top: 4rem;
+    }
+
+    .step-connector {
+      position: absolute;
+      top: 36px;
+      left: 12.5%;
+      right: 12.5%;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--primary-light), transparent);
+      z-index: 1;
+    }
+
+    .step-circle {
+      width: 72px;
+      height: 72px;
+      background: var(--white);
+      border: 3px solid var(--primary);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2rem;
+      margin: 0 auto 1.5rem;
+      position: relative;
+      z-index: 2;
+      transition: var(--transition);
+      box-shadow: 0 4px 12px rgba(10, 158, 143, 0.1);
+    }
+
+    .step-item:hover .step-circle {
+      transform: scale(1.1);
+      background: var(--bg-surface);
+    }
+
+    .step-item h3 {
+      font-size: 1.2rem;
+      margin-bottom: 0.5rem;
+    }
+
+    /* Roles */
+    .role-card {
+      border-radius: 24px;
+      padding: 2.5rem;
+    }
+
+    .role-patient {
+      background: var(--bg-surface);
+      border: 1px solid var(--primary-light);
+    }
+
+    .role-doctor {
+      background: var(--bg-charcoal);
+      color: var(--white);
+    }
+
+    .role-doctor h3 {
+      color: var(--white);
+    }
+
+    .role-doctor p {
+      color: rgba(255, 255, 255, 0.6);
+    }
+
+    .role-list {
+      list-style: none;
+      margin-top: 1.5rem;
+    }
+
+    .role-list li {
+      margin-bottom: 0.8rem;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 500;
+    }
+
+    .role-patient .role-list li {
+      color: var(--text-primary);
+    }
+
+    .role-doctor .role-list li {
+      color: rgba(255, 255, 255, 0.9);
+    }
+
+    /* Security */
+    .sec-badge {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--primary-dark);
+      border-radius: 16px;
+      padding: 1.5rem;
+      transition: var(--transition);
+    }
+
+    .sec-badge:hover {
+      background: rgba(10, 158, 143, 0.15);
+      border-color: var(--primary-light);
+    }
+
+    .stack-box {
+      border: 1px solid rgba(10, 158, 143, 0.3);
+      background: rgba(0, 0, 0, 0.2);
+      border-radius: 24px;
+      padding: 3rem;
+      text-align: center;
+    }
+
+    .stack-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: center;
+      margin-top: 2rem;
+    }
+
+    .stack-pill {
+      background: rgba(10, 158, 143, 0.2);
+      color: var(--primary-light);
+      padding: 6px 14px;
+      border-radius: 50px;
+      font-size: 0.85rem;
+      font-family: monospace;
+    }
+
+    /* CTA Section */
+    .cta-section {
+      background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+      text-align: center;
+      color: var(--white);
+      padding: 6rem 5%;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .cta-section h2 {
+      color: var(--white);
+      margin-bottom: 1rem;
+      position: relative;
+      z-index: 2;
+    }
+
+    .cta-section p {
+      color: rgba(255, 255, 255, 0.9);
+      margin-bottom: 2.5rem;
+      position: relative;
+      z-index: 2;
+    }
+
+    .cta-glow {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 600px;
+      height: 600px;
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.2) 0%, transparent 70%);
+      z-index: 1;
+    }
+
+    .cta-section .btn.outline {
+      border-color: var(--white);
+      color: var(--white);
+    }
+
+    .cta-section .btn.outline:hover {
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    .cta-section .btn.primary {
+      background: var(--white);
+      color: var(--primary-dark);
+    }
+
+    .cta-section .btn.primary:hover {
+      background: var(--bg-cream);
+    }
+
+    /* Hide step connector on mobile */
+    @media (max-width: 900px) {
+      .step-connector {
+        display: none;
+      }
+
+      .step-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .float-1,
+      .float-2 {
+        display: none;
+      }
+
+      .hero-globe-canvas {
+        height: 300px;
+      }
+
+      .hero-globe-stage {
+        min-height: 300px;
+      }
+
+      .hero-globe-status {
+        display: none;
+      }
+
+      .hero-globe-metrics {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- Navigation Bar -->
+  <nav class="navbar">
+    <a href="index.html" class="nav-logo">Cura<span>Health</span></a>
+    <div class="nav-links">
+      <a href="#features">Features</a>
+      <a href="#how-it-works">How it Works</a>
+      <a href="#roles">For Patients & Doctors</a>
+      <a href="#security">Security</a>
+    </div>
+
+    <div id="authButtons" style="display: flex; gap: 1rem;">
+      <a href="login.html" class="btn outline" style="padding: 0.5rem 1.2rem;">Login</a>
+      <a href="signup.html" class="btn primary" style="padding: 0.5rem 1.2rem;">Get Started</a>
+    </div>
+
+    <div id="dashboardButton" style="display: none;">
+      <a href="doctors.html" class="btn primary" style="padding: 0.5rem 1.2rem;">Go to Dashboard</a>
+    </div>
+  </nav>
+
+  <!-- 1. Hero Section -->
+  <section class="section container">
+    <div class="hero-blobs">
+      <div class="blob blob-1"></div>
+      <div class="blob blob-2"></div>
+    </div>
+    <div class="grid-2">
+      <div class="animate-fade-up">
+        <span class="pill" style="margin-bottom: 1.5rem;">● Now cloud-deployable</span>
+        <h1 style="margin-bottom: 1.5rem;">Healthcare made <em>simple</em> & secure.</h1>
+        <p style="max-width: 480px; margin-bottom: 2rem; font-size: 1.1rem;">
+          The modern platform connecting patients with top specialists. Book appointments, manage records, and receive
+          expert care seamlessly.
+        </p>
+        <div class="btn-group">
+          <a href="signup.html" class="btn primary">Create Account</a>
+          <a href="#how-it-works" class="btn outline">Learn More</a>
+        </div>
+        <div class="stats-line">
+          <div class="stat-item">
+            <h4>50k+</h4>
+            <p style="font-size:0.9rem;">Patients served</p>
+          </div>
+          <div class="stat-item">
+            <h4>1,200+</h4>
+            <p style="font-size:0.9rem;">Verified doctors</p>
+          </div>
+          <div class="stat-item">
+            <h4>99.9%</h4>
+            <p style="font-size:0.9rem;">Uptime</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="visual-container animate-fade-up delay-200">
+        <div class="floating-card float-1 animate-float">
+          ✅ Appointment Confirmed
+        </div>
+        <div class="floating-card float-2 animate-float">
+          🔐 End-to-End Encrypted
+        </div>
+
+        <div class="interactive-card globe-integrated">
+          <div class="hero-globe-shell">
+            <div class="hero-globe-top">
+              <span class="hero-globe-chip">Global Care Network</span>
+              <span class="hero-globe-status">Drag to explore</span>
+            </div>
+            <div class="hero-globe-stage">
+              <canvas id="heroGlobeCanvas" class="hero-globe-canvas" aria-label="Interactive global healthcare network"></canvas>
+            </div>
+            <div class="hero-globe-metrics">
+              <div>
+                <strong>150+</strong>
+                <span>Care nodes</span>
+              </div>
+              <div>
+                <strong>&lt;50ms</strong>
+                <span>Avg route latency</span>
+              </div>
+              <div>
+                <strong>24x7</strong>
+                <span>Operational visibility</span>
+              </div>
+            </div>
+          </div>
+          <!-- Mockup Doctor Cards -->
+          <div style="border-bottom: 1px solid #eee; padding-bottom: 1rem; margin-bottom: 1rem;">
+            <div style="display: flex; gap: 1rem; align-items: center;">
+              <div class="avatar"
+                style="width: 50px; height: 50px; border-radius: 50%; background: #e8f7f6; color: #067568; display: flex; align-items: center; justify-content: center; font-weight: bold; font-family: 'Fraunces', serif;">
+                EJ</div>
+              <div>
+                <h4 style="font-family: 'DM Sans', sans-serif; font-size: 1.1rem;">Dr. Emily Jones</h4>
+                <p style="font-size: 0.85rem; margin: 0;">Cardiologist • 12 yrs exp</p>
+              </div>
+            </div>
+          </div>
+
+          <div
+            style="border: 2px solid var(--primary); border-radius: 16px; padding: 1rem; margin-bottom: 1rem; background: var(--bg-surface);">
+            <div style="display: flex; gap: 1rem; align-items: center; margin-bottom: 1rem;">
+              <div class="avatar"
+                style="width: 50px; height: 50px; border-radius: 50%; background: #ffdec2; color: #ff6b4a; display: flex; align-items: center; justify-content: center; font-weight: bold; font-family: 'Fraunces', serif;">
+                MR</div>
+              <div>
+                <h4 style="font-family: 'DM Sans', sans-serif; font-size: 1.1rem;">Dr. Marcus Reed</h4>
+                <p style="font-size: 0.85rem; margin: 0; color: var(--primary-dark);">Neurologist • ⭐ 4.9</p>
+              </div>
+            </div>
+            <div style="display: flex; gap: 8px;">
+              <span class="slot" style="padding: 4px 10px; font-size: 0.8rem;">09:00 AM</span>
+              <span class="slot active-slot" style="padding: 4px 10px; font-size: 0.8rem;">11:30 AM</span>
+              <span class="slot" style="padding: 4px 10px; font-size: 0.8rem;">02:00 PM</span>
+            </div>
+          </div>
+
+          <div>
+            <div style="display: flex; gap: 1rem; align-items: center;">
+              <div class="avatar"
+                style="width: 50px; height: 50px; border-radius: 50%; background: #f0f4fd; color: #526eff; display: flex; align-items: center; justify-content: center; font-weight: bold; font-family: 'Fraunces', serif;">
+                SW</div>
+              <div>
+                <h4 style="font-family: 'DM Sans', sans-serif; font-size: 1.1rem;">Dr. Sarah Wong</h4>
+                <p style="font-size: 0.85rem; margin: 0;">Dermatologist • 8 yrs exp</p>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. Features Section -->
+  <section id="features" class="section features-section">
+    <div class="container">
+      <div style="max-width: 500px; margin-bottom: 3rem;">
+        <span class="section-label">Enterprise-Grade</span>
+        <h2>Built with modern engineering practices.</h2>
+      </div>
+
+      <div class="grid-3" style="grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));">
+        <div class="feature-card">
+          <div class="feature-icon">🔐</div>
+          <h3>Secure Authentication</h3>
+          <p>JWT tokens and bcrypt password hashing ensure user data remains uncompromised.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">👥</div>
+          <h3>Role-Based Access</h3>
+          <p>Strict routing separation between Patient and Doctor interfaces and endpoints.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">📅</div>
+          <h3>Smart Scheduling</h3>
+          <p>Prevent double-booking with real-time availability and status management.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">🌐</div>
+          <h3>RESTful API</h3>
+          <p>Clean, documented Node.js endpoints following MVC backend architecture.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">☁️</div>
+          <h3>Cloud-Ready</h3>
+          <p>Containerizeable architecture ready for AWS, Azure, or GCP deployment.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">🗄️</div>
+          <h3>Structured Database</h3>
+          <p>Relational MySQL schema with proper foreign key constraints and indexing.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. How It Works -->
+  <section id="how-it-works" class="section container">
+    <div style="text-align: center; max-width: 600px; margin: 0 auto;">
+      <span class="section-label">Simplified Process</span>
+      <h2>From pain point to prescription in minutes.</h2>
+    </div>
+
+    <div class="step-grid">
+      <div class="step-connector"></div>
+      <div class="step-item">
+        <div class="step-circle">📝</div>
+        <h3>1. Register</h3>
+        <p style="font-size: 0.95rem;">Create a secure account as a patient to get started.</p>
+      </div>
+      <div class="step-item">
+        <div class="step-circle">🔍</div>
+        <h3>2. Find a Doctor</h3>
+        <p style="font-size: 0.95rem;">Browse verified specialists matching your needs.</p>
+      </div>
+      <div class="step-item">
+        <div class="step-circle">📅</div>
+        <h3>3. Book a Slot</h3>
+        <p style="font-size: 0.95rem;">Select an available time directly from their calendar.</p>
+      </div>
+      <div class="step-item">
+        <div class="step-circle">✅</div>
+        <h3>4. Visit & Review</h3>
+        <p style="font-size: 0.95rem;">Attend your appointment and review post-visit reports.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. Roles Section -->
+  <section id="roles" class="section container">
+    <div style="margin-bottom: 3rem;">
+      <span class="section-label">Tailored Experiences</span>
+      <h2>Two powerful portals. One unified system.</h2>
+    </div>
+
+    <div class="grid-2">
+      <!-- Patient -->
+      <div class="role-card role-patient">
+        <div style="font-size: 2.5rem; margin-bottom: 1rem;">🧑‍💻</div>
+        <h3>For Patients</h3>
+        <p>Take control of your wellbeing. Manage appointments and medical history in one place.</p>
+        <ul class="role-list">
+          <li><span style="color:var(--primary);">●</span> Search & filter verified doctors</li>
+          <li><span style="color:var(--primary);">●</span> View real-time availability</li>
+          <li><span style="color:var(--primary);">●</span> Instantly book appointments</li>
+          <li><span style="color:var(--primary);">●</span> Upload medical reports securely</li>
+          <li><span style="color:var(--primary);">●</span> Receive post-appointment notes</li>
+        </ul>
+      </div>
+
+      <!-- Doctor -->
+      <div class="role-card role-doctor">
+        <div style="font-size: 2.5rem; margin-bottom: 1rem;">🩺</div>
+        <h3>For Doctors</h3>
+        <p>A specialized dashboard to manage your practice without the administrative overhead.</p>
+        <ul class="role-list">
+          <li><span style="color:var(--primary-light);">●</span> Dedicated dashboard portal</li>
+          <li><span style="color:var(--primary-light);">●</span> Accept/Decline incoming appointments</li>
+          <li><span style="color:var(--primary-light);">●</span> View patient contact information</li>
+          <li><span style="color:var(--primary-light);">●</span> Review assigned patient documents</li>
+          <li><span style="color:var(--primary-light);">●</span> Add prescriptions and notes</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. Security Section -->
+  <section id="security" class="section features-section">
+    <div class="container grid-2">
+      <div>
+        <span class="section-label">Data Privacy</span>
+        <h2 style="margin-bottom: 2rem;">Security is our top priority.</h2>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+          <div class="sec-badge">
+            <h4 style="font-family:'DM Sans'; margin-bottom: 5px;">🔑 JWT Auth</h4>
+            <p style="font-size: 0.85rem; color:rgba(255,255,255,0.6);">Stateless, secure session management.</p>
+          </div>
+          <div class="sec-badge">
+            <h4 style="font-family:'DM Sans'; margin-bottom: 5px;">🛡️ Bcrypt Hashing</h4>
+            <p style="font-size: 0.85rem; color:rgba(255,255,255,0.6);">Irreversible password protection.</p>
+          </div>
+          <div class="sec-badge">
+            <h4 style="font-family:'DM Sans'; margin-bottom: 5px;">🔒 HTTPS/TLS</h4>
+            <p style="font-size: 0.85rem; color:rgba(255,255,255,0.6);">Encrypted data in transit.</p>
+          </div>
+          <div class="sec-badge">
+            <h4 style="font-family:'DM Sans'; margin-bottom: 5px;">☁️ Cloud Scaling</h4>
+            <p style="font-size: 0.85rem; color:rgba(255,255,255,0.6);">Robust infrastructure design.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="stack-box">
+        <div style="font-size: 3rem; margin-bottom: 1rem;">🏥</div>
+        <h3 style="color: var(--white); margin-bottom: 0.5rem; font-family: 'DM Sans';">Modern Stack</h3>
+        <p style="color: rgba(255,255,255,0.6); font-size: 0.95rem;">Powered by industry-standard tools.</p>
+
+        <div class="stack-pills">
+          <span class="stack-pill">Node.js</span>
+          <span class="stack-pill">Express</span>
+          <span class="stack-pill">MySQL</span>
+          <span class="stack-pill">REST API</span>
+          <span class="stack-pill">Docker (Ready)</span>
+          <span class="stack-pill">HTML5/CSS3</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. CTA Section -->
+  <section class="cta-section">
+    <div class="cta-glow"></div>
+    <h2>Ready to transform your healthcare experience?</h2>
+    <p>Join thousands of patients and doctors already using CuraHealth.</p>
+    <div style="display: flex; gap: 1rem; justify-content: center; position: relative; z-index: 2;">
+      <a href="signup.html" class="btn primary">Get Started Now</a>
+      <a href="login.html" class="btn outline">Sign In</a>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer>
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <a href="#" class="footer-logo">Cura<span>Health</span></a>
+          <p style="margin-top: 1rem; color: rgba(255,255,255,0.6); font-size: 0.9rem;">
+            Healthcare made simple & secure. Bridging the gap between patients and specialists through intuitive
+            technology.
+          </p>
+        </div>
+
+        <div>
+          <h4 style="color: var(--white); font-family: 'DM Sans'; margin-bottom: 1rem;">Information</h4>
+          <div class="footer-links">
+            <a href="#features">Platform Features</a>
+            <a href="#how-it-works">How it Works</a>
+            <a href="#security">Security & Privacy</a>
+          </div>
+        </div>
+
+        <div>
+          <h4 style="color: var(--white); font-family: 'DM Sans'; margin-bottom: 1rem;">Portals</h4>
+          <div class="footer-links">
+            <a href="login.html">Patient Login</a>
+            <a href="login.html">Doctor Dashboard</a>
+            <a href="signup.html">Create Account</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        &copy; 2026 CuraHealth Inc. All rights reserved.
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/globe-hero.js?v=1"></script>
+  <script src="js/main.js?v=2"></script>
+</body>
+
+</html>

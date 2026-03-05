@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Settings | CuraHealth</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+
+  <!-- Navigation Bar -->
+  <nav class="navbar">
+    <a href="index.html" class="nav-logo">Cura<span>Health</span></a>
+    <div class="nav-links">
+      <a href="#" id="homeLink">Dashboard</a>
+      <a href="health_passport.html">Health Passport</a>
+      <a href="settings.html" class="active">Settings</a>
+      <button class="btn logout-btn" id="logoutBtn">Logout</button>
+    </div>
+  </nav>
+
+  <!-- Main Content: Settings Area -->
+  <div class="dashboard">
+    <div style="text-align: center; margin-bottom: 2rem;">
+      <h2 class="page-title">Account Settings</h2>
+      <p>Update your personal profile information</p>
+    </div>
+
+    <div class="auth-box"
+      style="margin: 0 auto; box-shadow: var(--shadow-sm); border: 1px solid rgba(0,0,0,0.05); padding: 2rem;">
+      <form id="settingsForm">
+        <div class="input-group">
+          <label for="settingsName" style="color:white; display:block; margin-bottom:5px;">Full Name</label>
+          <input type="text" id="settingsName" placeholder="Update your name" required>
+        </div>
+        <div class="input-group">
+          <label for="settingsEmail" style="color:white; display:block; margin-bottom:5px;">Email Address</label>
+          <input type="email" id="settingsEmail" placeholder="Update your email" required>
+        </div>
+        <div class="input-group">
+          <label for="settingsPassword" style="color:white; display:block; margin-bottom:5px;">New Password <span
+              style="font-size:0.8rem; color:var(--text-light);">(Leave blank to keep current)</span></label>
+          <input type="password" id="settingsPassword" placeholder="Enter new password (optional)">
+        </div>
+        <button type="submit" class="btn primary" style="width: 100%;">Save Changes</button>
+      </form>
+    </div>
+  </div>
+  <script src="js/main.js?v=2"></script>
+</body>
+
+</html>

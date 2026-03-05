@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Reports | CuraHealth</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+
+  <!-- Navigation Bar -->
+  <nav class="navbar">
+    <a href="index.html" class="nav-logo">Cura<span>Health</span></a>
+    <div class="nav-links">
+      <a href="doctors.html">Find Doctors</a>
+      <a href="reports.html" class="active">My Reports</a>
+      <a href="health_passport.html">Health Passport</a>
+      <a href="settings.html">Settings</a>
+      <button class="btn logout-btn" id="logoutBtn">Logout</button>
+    </div>
+  </nav>
+
+  <div class="dashboard">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--lg);">
+      <div>
+        <h2 class="page-title">Medical Dashboard</h2>
+        <p class="tagline" style="margin-bottom: 0;">Your appointments and uploaded medical records</p>
+      </div>
+      <button id="uploadBtn" class="btn primary">Upload Report</button>
+    </div>
+
+    <!-- The container where JS will inject both Appointments and Reports dynamically -->
+    <div class="report-list" style="display: block;">
+      <!-- Removed dummy data, main.js dynamically fetches and renders here -->
+    </div>
+  </div>
+
+  <script src="js/main.js?v=2"></script>
+</body>
+
+</html>

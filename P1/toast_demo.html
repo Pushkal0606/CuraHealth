@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CuraHealth | Notification Toasts Demo</title>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        body {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            padding: 4rem 2rem;
+            text-align: center;
+        }
+
+        .demo-header {
+            margin-bottom: 3rem;
+        }
+
+        .demo-header h1 {
+            margin-bottom: 0.5rem;
+        }
+
+        .demo-header h1 em {
+            color: var(--primary);
+            font-style: italic;
+        }
+
+        .demo-header p {
+            color: var(--text-secondary);
+            max-width: 500px;
+            margin: 0 auto;
+        }
+
+        .trigger-buttons {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 4rem;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .btn-trigger {
+            background: var(--white);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-pill);
+            padding: 0.6rem 1.2rem;
+            font-family: 'DM Sans', sans-serif;
+            font-weight: 500;
+            color: var(--text-primary);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s;
+        }
+
+        .dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+        }
+
+        .btn-trigger.success .dot {
+            background: var(--primary);
+        }
+
+        .btn-trigger.info .dot {
+            background: #2563eb;
+        }
+
+        .btn-trigger.warning .dot {
+            background: var(--rating);
+        }
+
+        .btn-trigger.error .dot {
+            background: var(--accent);
+        }
+
+        .btn-trigger.success:hover {
+            border-color: var(--primary);
+            color: var(--primary-dark);
+        }
+
+        .btn-trigger.info:hover {
+            border-color: #2563eb;
+            color: #1e3a8a;
+        }
+
+        .btn-trigger.warning:hover {
+            border-color: var(--rating);
+            color: #b45309;
+        }
+
+        .btn-trigger.error:hover {
+            border-color: var(--accent);
+            color: #b91c1c;
+        }
+
+        .static-preview {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            align-items: center;
+            width: 100%;
+        }
+
+        .static-preview-title {
+            font-family: 'DM Sans', sans-serif;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            margin-bottom: 1rem;
+        }
+
+        /* Force static toasts to not animate or have pointer events for the preview */
+        .static-toast {
+            animation: none !important;
+            transform: none !important;
+            opacity: 1 !important;
+            position: relative !important;
+            pointer-events: none;
+        }
+
+        .static-toast .toast-progress {
+            animation: none !important;
+            width: 100%;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Demo Header -->
+    <div class="demo-header">
+        <span class="section-label" style="color: var(--text-secondary);">CuraHealth UI Kit</span>
+        <h1>Notification <em>Toasts</em></h1>
+        <p>A clean, minimal, and fully self-contained notification system designed for the CuraHealth platform.</p>
+    </div>
+
+    <!-- Trigger Buttons -->
+    <div class="trigger-buttons">
+        <button class="btn-trigger success" onclick="showToast('success')">
+            <span class="dot"></span> Success Action
+        </button>
+        <button class="btn-trigger info" onclick="showToast('info')">
+            <span class="dot"></span> Info Notice
+        </button>
+        <button class="btn-trigger warning" onclick="showToast('warning')">
+            <span class="dot"></span> Warning Alert
+        </button>
+        <button class="btn-trigger error" onclick="showToast('error')">
+            <span class="dot"></span> Error Message
+        </button>
+    </div>
+
+    <!-- Static Previews -->
+    <div class="static-preview">
+        <div class="static-preview-title">All notification styles</div>
+
+        <!-- Static Success -->
+        <div class="toast success static-toast">
+            <div class="toast-icon">✅</div>
+            <div class="toast-body">
+                <div class="toast-title">Appointment Confirmed</div>
+                <div class="toast-msg">Dr. Ananya Sharma · Today at 10:30 AM</div>
+                <button class="toast-action">View Details →</button>
+            </div>
+            <button class="toast-close">×</button>
+            <div class="toast-progress"></div>
+        </div>
+
+        <!-- Static Info -->
+        <div class="toast info static-toast">
+            <div class="toast-icon">🔔</div>
+            <div class="toast-body">
+                <div class="toast-title">Appointment Reminder</div>
+                <div class="toast-msg">You have a visit with Dr. Rahul Verma in 1 hour</div>
+                <button class="toast-action">Add to Calendar →</button>
+            </div>
+            <button class="toast-close">×</button>
+            <div class="toast-progress"></div>
+        </div>
+
+        <!-- Static Warning -->
+        <div class="toast warning static-toast">
+            <div class="toast-icon">⚠️</div>
+            <div class="toast-body">
+                <div class="toast-title">Only 2 Slots Left</div>
+                <div class="toast-msg">Dr. Sita Patel's 2:30 PM slot is filling fast</div>
+                <button class="toast-action">Book Now →</button>
+            </div>
+            <button class="toast-close">×</button>
+            <div class="toast-progress"></div>
+        </div>
+
+        <!-- Static Error -->
+        <div class="toast error static-toast">
+            <div class="toast-icon">❌</div>
+            <div class="toast-body">
+                <div class="toast-title">Booking Failed</div>
+                <div class="toast-msg">This slot was just taken. Please choose another time.</div>
+                <button class="toast-action">Try Again →</button>
+            </div>
+            <button class="toast-close">×</button>
+            <div class="toast-progress"></div>
+        </div>
+
+    </div>
+
+    <!-- Real Toast Container added via JS main -->
+    <script src="js/main.js"></script>
+</body>
+
+</html>

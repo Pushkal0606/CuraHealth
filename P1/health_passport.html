@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Health Passport | CuraHealth</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    body.passport-page .dashboard {
+      max-width: 1200px;
+      margin-top: 24px;
+      margin-bottom: 40px;
+    }
+
+    .hp-shell {
+      background: radial-gradient(circle at 12% 8%, #111827 0%, #090c13 45%, #06080f 100%);
+      border: 1px solid #1d2532;
+      border-radius: 28px;
+      color: #e7edf7;
+      padding: 28px;
+      box-shadow: 0 24px 60px rgba(6, 8, 15, 0.5);
+    }
+
+    .hp-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      margin-bottom: 20px;
+      border-bottom: 1px solid #1d2532;
+      padding-bottom: 18px;
+    }
+
+    .hp-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1px solid #273344;
+      background: #121822;
+      color: #d3dce9;
+      font-size: 0.84rem;
+      font-weight: 600;
+      margin-bottom: 10px;
+    }
+
+    .hp-title {
+      font-size: clamp(2rem, 3.6vw, 2.8rem);
+      color: #f7f9fd;
+      margin-bottom: 6px;
+    }
+
+    .hp-sub {
+      color: #9aa7bc;
+      margin: 0;
+      font-size: 1.02rem;
+    }
+
+    .hp-download {
+      border: 1px solid #273344;
+      background: #0f1520;
+      color: #e7edf7;
+      border-radius: 14px;
+      padding: 14px 18px;
+      font-weight: 600;
+      cursor: pointer;
+      min-height: 52px;
+    }
+
+    .hp-grid {
+      display: grid;
+      grid-template-columns: 1.05fr 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+
+    .hp-card {
+      background: rgba(12, 16, 24, 0.9);
+      border: 1px solid #232c3a;
+      border-radius: 18px;
+      padding: 18px;
+    }
+
+    .hp-identity {
+      min-height: 640px;
+    }
+
+    .hp-qr-wrap {
+      border: 1px solid #313d4f;
+      border-radius: 16px;
+      padding: 10px;
+      background: #090d14;
+      margin-bottom: 16px;
+    }
+
+    .hp-qr {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      border-radius: 10px;
+      border: 1px solid #3a4658;
+      background:
+        repeating-linear-gradient(0deg, #f2f5fb 0 10px, #0b0f16 10px 20px),
+        repeating-linear-gradient(90deg, #0b0f16 0 10px, #f2f5fb 10px 20px);
+      background-blend-mode: difference;
+    }
+
+    .hp-name {
+      text-align: center;
+      font-size: 2rem;
+      color: #f7f9fd;
+      margin-bottom: 2px;
+    }
+
+    .hp-id {
+      text-align: center;
+      color: #98a4b8;
+      margin-bottom: 14px;
+    }
+
+    .hp-mini-grid {
+      border-top: 1px solid #1f2734;
+      border-bottom: 1px solid #1f2734;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px 18px;
+      padding: 12px 6px;
+      margin-bottom: 12px;
+    }
+
+    .hp-mini-grid p {
+      margin: 0;
+      color: #95a2b7;
+      font-size: 0.86rem;
+    }
+
+    .hp-mini-grid strong {
+      color: #eff4ff;
+      font-size: 1.22rem;
+      font-family: 'Fraunces', serif;
+    }
+
+    .hp-note {
+      color: #8d9aaf;
+      font-size: 0.92rem;
+      margin: 0;
+    }
+
+    .hp-right {
+      display: grid;
+      gap: 16px;
+    }
+
+    .hp-title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .hp-title-row h3 {
+      color: #f7f9fd;
+      margin: 0;
+      font-size: 1.8rem;
+    }
+
+    .hp-badge {
+      font-size: 0.84rem;
+      border: 1px solid #314056;
+      background: #1a2331;
+      color: #dce6f5;
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .hp-vax-item,
+    .hp-list-item {
+      border: 1px solid #2a3444;
+      background: #161d2a;
+      border-radius: 14px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+    }
+
+    .hp-vax-item:last-child,
+    .hp-list-item:last-child {
+      margin-bottom: 0;
+    }
+
+    .hp-vax-item p,
+    .hp-list-item p {
+      margin: 0;
+      color: #97a5bb;
+      font-size: 0.9rem;
+    }
+
+    .hp-vax-item strong,
+    .hp-list-item strong {
+      color: #eef3fc;
+      font-size: 1.1rem;
+      display: inline-block;
+      margin-bottom: 2px;
+    }
+
+    .hp-two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    .hp-contact-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .hp-contact {
+      border: 1px solid #2a3444;
+      background: #161d2a;
+      border-radius: 14px;
+      padding: 10px 12px;
+    }
+
+    .hp-contact p {
+      margin: 0;
+      color: #97a5bb;
+      font-size: 0.9rem;
+    }
+
+    .hp-contact strong {
+      color: #eef3fc;
+      font-size: 1rem;
+      display: inline-block;
+      margin-bottom: 4px;
+    }
+
+    @media (max-width: 992px) {
+      .hp-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .hp-shell {
+        padding: 16px;
+      }
+
+      .hp-top {
+        flex-direction: column;
+      }
+
+      .hp-download {
+        width: 100%;
+      }
+
+      .hp-two-col,
+      .hp-contact-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+
+<body class="passport-page">
+  <nav class="navbar">
+    <a href="index.html" class="nav-logo">Cura<span>Health</span></a>
+    <div class="nav-links">
+      <a href="doctors.html">Find Doctors</a>
+      <a href="reports.html">My Reports</a>
+      <a href="health_passport.html" class="active">Health Passport</a>
+      <a href="settings.html">Settings</a>
+      <button class="btn logout-btn" id="logoutBtn">Logout</button>
+    </div>
+  </nav>
+
+  <div class="dashboard">
+    <div id="healthPassportContainer" class="passport-wrap">
+      <p>Loading your health passport...</p>
+    </div>
+  </div>
+
+  <script src="js/main.js?v=2"></script>
+</body>
+
+</html>

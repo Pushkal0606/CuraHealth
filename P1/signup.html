@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign Up | CuraHealth</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+</head>
+
+<body style="justify-content: center; align-items: center; background: var(--bg-surface);">
+
+  <div class="auth-box animate-fade-up">
+    <a href="index.html" class="nav-logo"
+      style="justify-content: center; margin-bottom: 2rem; font-size: 2rem;">Cura<span>Health</span></a>
+
+    <h2 style="margin-bottom: 0.5rem; font-family: 'Fraunces', serif;">Create Account</h2>
+    <p style="margin-bottom: 2rem;">Join thousands of users on CuraHealth.</p>
+
+    <!-- Tab Toggle for Roles (handled visually, form remains structural) -->
+    <div
+      style="display: flex; gap: 10px; margin-bottom: 1.5rem; background: var(--bg-cream); padding: 5px; border-radius: 12px;">
+      <button id="tabPatient" type="button" class="btn"
+        style="flex: 1; padding: 8px; background: var(--white); box-shadow: 0 2px 8px rgba(0,0,0,0.05); color: var(--primary-dark); border-radius: 8px;">Patient</button>
+      <button id="tabDoctor" type="button" class="btn"
+        style="flex: 1; padding: 8px; background: transparent; color: var(--text-secondary); border-radius: 8px;">Doctor</button>
+    </div>
+
+    <form id="signupForm">
+      <div class="input-group">
+        <label for="name">Full Name</label>
+        <input type="text" id="name" placeholder="John Doe" required>
+      </div>
+
+      <div class="input-group">
+        <label for="email">Email Address</label>
+        <input type="email" id="email" placeholder="name@example.com" required>
+      </div>
+
+      <div class="input-group">
+        <label for="password">Password</label>
+        <input type="password" id="password" placeholder="Create a password" required>
+      </div>
+
+      <div id="doctorFields" style="display:none; border:1px solid var(--border); border-radius:12px; padding:1rem; margin-top:0.5rem; background:var(--bg-cream);">
+        <div class="input-group">
+          <label for="signupSpecialty">Specialty</label>
+          <input type="text" id="signupSpecialty" placeholder="e.g. Neurologist">
+        </div>
+        <div class="input-group">
+          <label for="signupCity">City</label>
+          <input type="text" id="signupCity" placeholder="e.g. Bilaspur">
+        </div>
+        <div class="input-group">
+          <label for="signupClinicAddress">Clinic/Hospital Address</label>
+          <input type="text" id="signupClinicAddress" placeholder="e.g. Apollo Clinic, Main Road, Bilaspur">
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+          <div class="input-group">
+            <label for="signupLatitude">Latitude</label>
+            <input type="number" id="signupLatitude" step="any" placeholder="22.0797">
+          </div>
+          <div class="input-group">
+            <label for="signupLongitude">Longitude</label>
+            <input type="number" id="signupLongitude" step="any" placeholder="82.1409">
+          </div>
+        </div>
+        <button type="button" class="btn outline" id="signupUseCurrentLocation" style="width:100%; margin-bottom:0.8rem;">Use Current Location</button>
+        <div id="signupMapPicker" style="height:220px; border-radius:12px; border:1px solid var(--border); overflow:hidden;"></div>
+        <p style="font-size:0.82rem; margin-top:0.6rem; color:var(--text-secondary);">Click on map to set exact clinic coordinates. Provide address or coordinates (recommended: both).</p>
+      </div>
+
+      <!-- Hidden Role Field -->
+      <input type="hidden" id="role" value="user">
+
+      <button type="submit" class="btn primary" style="width: 100%; margin-top: 1rem;">Sign Up</button>
+    </form>
+
+    <p style="margin-top: 2rem; font-size: 0.95rem;">
+      Already have an account? <a href="login.html"
+        style="color: var(--primary); font-weight: 500; text-decoration: none;">Sign In</a>
+    </p>
+  </div>
+
+  <script src="js/main.js?v=2"></script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+    integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <script>
+    // Simple inline tab switcher for signup
+    const tabPatient = document.getElementById('tabPatient');
+    const tabDoctor = document.getElementById('tabDoctor');
+    const roleInput = document.getElementById('role');
+    const doctorFields = document.getElementById('doctorFields');
+    const doctorOnlyFields = [
+      document.getElementById('signupSpecialty'),
+      document.getElementById('signupCity')
+    ];
+
+    const setDoctorMode = (isDoctor) => {
+      doctorFields.style.display = isDoctor ? 'block' : 'none';
+      doctorOnlyFields.forEach((field) => {
+        if (!field) return;
+        field.required = isDoctor;
+      });
+      window.dispatchEvent(new Event('resize'));
+    };
+
+    tabPatient.addEventListener('click', () => {
+      roleInput.value = 'user';
+      setDoctorMode(false);
+      tabPatient.style.background = 'var(--white)';
+      tabPatient.style.boxShadow = '0 2px 8px rgba(0,0,0,0.05)';
+      tabPatient.style.color = 'var(--primary-dark)';
+
+      tabDoctor.style.background = 'transparent';
+      tabDoctor.style.boxShadow = 'none';
+      tabDoctor.style.color = 'var(--text-secondary)';
+    });
+
+    tabDoctor.addEventListener('click', () => {
+      roleInput.value = 'doctor';
+      setDoctorMode(true);
+      tabDoctor.style.background = 'var(--white)';
+      tabDoctor.style.boxShadow = '0 2px 8px rgba(0,0,0,0.05)';
+      tabDoctor.style.color = 'var(--primary-dark)';
+
+      tabPatient.style.background = 'transparent';
+      tabPatient.style.boxShadow = 'none';
+      tabPatient.style.color = 'var(--text-secondary)';
+    });
+
+    setDoctorMode(false);
+  </script>
+</body>
+
+</html>
